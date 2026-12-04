@@ -1,0 +1,9 @@
+config.json
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.log
+images/
+__pycache__/
+*.pyc
