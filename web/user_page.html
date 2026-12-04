@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>조제검수 보조</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#111827">
+<style>
+:root{font-family:Arial,'Noto Sans KR',sans-serif;color:#111;background:#f4f6f8}*{box-sizing:border-box}body{margin:0}
+.top{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;padding:12px 14px;z-index:10}.title{font-size:22px;font-weight:900}.sub{font-size:12px;color:#666;margin-top:3px}
+.searchrow{display:flex;gap:8px;margin-top:10px}.search{flex:1;font-size:18px;padding:11px 13px;border:1px solid #bbb;border-radius:10px}.btn{border:0;background:#111;color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}.filter{background:#e8edf2;color:#111}.filter.on{background:#111;color:#fff}.filters{display:flex;gap:6px;margin-top:8px}
+.wrap{max-width:1100px;margin:auto;padding:12px}.list,.order{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0001}.row{padding:14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:10px;cursor:pointer}.name{font-size:22px;font-weight:900}.meta{font-size:13px;color:#666;margin-top:4px}.badge{align-self:center;padding:6px 9px;border-radius:999px;background:#eef1f4;font-weight:800;white-space:nowrap}.empty{text-align:center;color:#777;padding:50px 12px}
+.detailback{position:fixed;top:14px;right:14px;z-index:30;border:0;background:#111;color:#fff;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:900;box-shadow:0 4px 16px #0003;cursor:pointer}.detail-mode .top{padding-right:170px}.head{padding:16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between}.patient{font-size:30px;font-weight:900}.group{padding:16px;border-bottom:1px solid #eee}.usage{font-size:22px;font-weight:900;margin-bottom:12px}.meds{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.med{display:grid;grid-template-columns:100px 1fr;gap:11px;border:1px solid #e0e4e7;border-radius:12px;padding:9px}.pic,.noimg{width:100px;height:100px;border-radius:9px;background:#f3f4f5}.pic{object-fit:contain;cursor:zoom-in}.noimg{display:flex;align-items:center;justify-content:center;text-align:center;color:#777;font-size:11px;cursor:pointer}.drug{font-size:17px;font-weight:850}.qty{font-size:28px;font-weight:900;margin-top:5px}.qty.warn{color:#d00}.hint{font-size:13px;color:#475467;margin-top:6px;font-weight:800}.location{margin-top:7px;font-size:14px;font-weight:900;color:#1d4ed8}.locline{margin:4px 0}.loclink{border:0;background:#eaf2ff;color:#1d4ed8;border-radius:8px;padding:5px 8px;font-weight:900;cursor:pointer;text-decoration:underline}.loclink:hover{background:#dbeafe}.device{font-size:13px;font-weight:900}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:50;padding:18px;overflow:auto}.panel{max-width:900px;margin:auto;background:white;border-radius:16px;padding:16px}.cand{display:grid;grid-template-columns:100px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:10px}.cand img{width:100px;height:100px;object-fit:contain}.skip{margin-top:15px}
+.zoommodal{display:none;position:fixed;inset:0;background:#000d;z-index:80;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}.zoommodal.open{display:flex}.zoommodal img{max-width:min(92vw,900px);max-height:88vh;object-fit:contain;background:#fff;border-radius:16px;box-shadow:0 12px 50px #0008}.zoomclose{position:fixed;right:20px;top:18px;border:0;border-radius:999px;background:#fff;color:#111;width:44px;height:44px;font-size:24px;font-weight:900;cursor:pointer}
+.locmodal{display:none;position:fixed;inset:0;background:#000c;z-index:90;padding:10px;overflow:hidden}.locpanel{width:min(1240px,100%);height:min(94dvh,920px);margin:auto;background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column}.loctitle{font-size:24px;font-weight:900;margin:0 0 10px}.loctools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.locsmall{border:0;background:#e8edf2;color:#111;border-radius:9px;padding:8px 11px;font-weight:900;cursor:pointer}.locsmall:hover{background:#dbe3ea}.locviewport{position:relative;flex:1;min-height:280px;overflow:hidden;background:#111827;border-radius:12px;touch-action:none;cursor:grab;user-select:none}.locviewport.dragging{cursor:grabbing}.locstage{position:absolute;left:50%;top:50%;line-height:0;transform-origin:center center;will-change:transform;--loc-inv:1}.locstage img{display:block;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none;user-select:none}.locmark{position:absolute;border:calc(5px * var(--loc-inv)) solid #ef4444;border-radius:50%;box-shadow:0 0 0 calc(3px * var(--loc-inv)) #fff9;pointer-events:none}.loclabel{position:absolute;background:#ef4444;color:#fff;font-size:18px;font-weight:900;padding:4px 8px;border-radius:8px;line-height:1.2;white-space:nowrap;transform:translateY(-110%) rotate(var(--loc-counter-rot,0deg)) scale(var(--loc-inv));transform-origin:left bottom;pointer-events:none}.lochelp{font-size:12px;color:#667085;margin-top:7px;text-align:center}.locmsg{padding:35px;text-align:center;color:#555;font-size:18px}
+@media(max-width:600px){.detailback{top:10px;right:10px;padding:10px 12px;font-size:14px}.detail-mode .top{padding-right:145px}.meds{grid-template-columns:1fr}.wrap{padding:8px}.cand{grid-template-columns:80px 1fr}.cand img{width:80px;height:80px}.zoommodal{padding:10px}.zoommodal img{max-width:96vw;max-height:90vh}.locmodal{padding:4px}.locpanel{height:98dvh;border-radius:12px;padding:8px}.loctitle{font-size:20px}.locsmall{padding:7px 9px}.lochelp{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="title">조제검수 보조</div><div class="sub" id="status">로그 확인 중...</div><div class="searchrow"><input id="q" class="search" placeholder="환자명 또는 조제번호 검색"><button class="btn" onclick="loadList()">검색</button></div><div class="filters"><button class="btn filter on" data-dev="" onclick="setDev('')">전체</button><button class="btn filter" data-dev="ATDPS1" onclick="setDev('ATDPS1')">1호기</button><button class="btn filter" data-dev="ATDPS2" onclick="setDev('ATDPS2')">2호기</button></div></div>
+<main class="wrap" id="app"></main>
+<div class="modal" id="modal"><div class="panel"><h2>약 이미지 선택</h2><div id="cands"></div><button class="btn skip" onclick="closeModal()">넘어가기 / 닫기</button></div></div>
+<div class="zoommodal" id="zoommodal" onclick="closeZoom()"><button class="zoomclose" onclick="closeZoom();event.stopPropagation()">×</button><img id="zoomimg" alt="약 이미지 확대"></div>
+<div class="locmodal" id="locmodal" onclick="if(event.target===this)closeLocationVisual()"><div class="locpanel" id="locpanel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h2 class="loctitle" id="loctitle">약 위치</h2><button class="btn" onclick="closeLocationVisual()">닫기</button></div><div id="locbody" class="locmsg">위치 그림을 불러오는 중...</div></div></div>
+<script>
+let orders=[],detailJob=null,dev=''; const detailCache=new Map();
+const app=document.getElementById('app'),q=document.getElementById('q');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setDev(d){dev=d;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('on',x.dataset.dev===d));loadList()}
+function openZoom(src){document.getElementById('zoomimg').src=src;document.getElementById('zoommodal').classList.add('open')}
+function closeZoom(){document.getElementById('zoommodal').classList.remove('open');document.getElementById('zoomimg').src=''}
+function locButton(loc){let enc=encodeURIComponent(String(loc||'')).replace(/'/g,'%27');return `<button class="loclink" onclick="openLocationVisual(decodeURIComponent('${enc}'))">${esc(loc)}</button>`}
+function medHtml(m){
+  let c=esc(m.code),n=esc(m.name),src=m.image_url?`${esc(m.image_url)}?t=${Date.now()}`:'';
+  let pic=src?`<img class="pic" src="${src}" onclick="openZoom(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="noimg" style="display:none" onclick="imageAction('${c}','${n.replaceAll("'","&#39;")}')">클릭해서 이미지 확인/선택</div>`:`<div class="noimg" onclick="imageAction('${c}','${n.replaceAll("'","&#39;")}')">클릭해서 이미지 확인/선택</div>`;
+  let warn=String(m.qty)!=='1'?' warn':'';
+  let cas=String(m.managed_cassette||m.cassette||'');let cassette=(cas==='0'||!cas)?'':`📦 카세트 ${esc(cas)}${m.cassette_manual?' (수동)':''}`;
+  let parts=Array.isArray(m.location_parts)?m.location_parts:[];
+  let loc='';
+  if(parts.length){loc=`<div class="location">${parts.map(p=>`<div class="locline">📍 ${esc(p.dose)}알 위치: ${(p.locations||[]).map(locButton).join(' / ')}</div>`).join('')}</div>`}
+  else if(m.location){loc=`<div class="location"><div class="locline">📍 약 위치: ${String(m.location).split(' / ').map(locButton).join(' / ')}</div></div>`}
+  return `<div class="med">${pic}<div><div class="drug">${n}</div><div class="qty${warn}">${esc(m.qty)}알</div>${loc}${cassette?`<div class="hint">${cassette}</div>`:''}</div></div>`
+}
+function renderDetail(o){if(!o)return;app.innerHTML=`<button class="detailback" onclick="renderList()">← 목록으로 돌아가기</button><section class="order"><div class="head"><div><div class="patient">${esc(o.patient)}</div><div class="meta">${esc(o.transferred_at)} · ${esc(o.days)}일분 · 조제번호 ${esc(o.job_no)}</div></div><div><div class="device">${esc(o.device==='ATDPS1'?'1호기':o.device==='ATDPS2'?'2호기':o.device)}</div><div class="badge">${esc(o.mode)} 조제</div></div></div>${(o.groups||[]).map(g=>`<div class="group"><div class="usage">${esc(g.label)}</div><div class="meds">${(g.meds||[]).map(medHtml).join('')}</div></div>`).join('')}</section>`}
+async function showDetail(job,force=false){detailJob=job;document.body.classList.add('detail-mode');if(!force&&detailCache.has(job)){renderDetail(detailCache.get(job));return}let summary=orders.find(x=>x.job_no===job);app.innerHTML=`<button class="detailback" onclick="renderList()">← 목록으로 돌아가기</button><div class="empty">${summary?esc(summary.patient)+' · ':''}상세 정보를 불러오는 중...</div>`;try{let r=await fetch('/api/order?job_no='+encodeURIComponent(job),{cache:'no-store'}),d=await r.json();if(!r.ok||!d.order)throw new Error('not found');if(detailJob!==job)return;detailCache.set(job,d.order);renderDetail(d.order)}catch(e){if(detailJob===job)app.innerHTML=`<button class="detailback" onclick="renderList()">← 목록으로 돌아가기</button><div class="empty">상세 정보를 불러오지 못했습니다.</div>`}}
+function renderList(){detailJob=null;document.body.classList.remove('detail-mode');if(!orders.length){app.innerHTML='<div class="empty">검색된 조제 환자가 없습니다.</div>';return}app.innerHTML=`<div class="list">${orders.map(o=>`<div class="row" onclick="showDetail('${esc(o.job_no)}')"><div><div class="name">${esc(o.patient)}</div><div class="meta">${esc(o.transferred_at)} · ${esc(o.days)}일분 · ${esc(o.job_no)}</div></div><div><div class="device">${esc(o.device==='ATDPS1'?'1호기':o.device==='ATDPS2'?'2호기':o.device)}</div><div class="badge">${esc(o.mode)}</div></div></div>`).join('')}</div>`}
+async function loadList(){try{let r=await fetch('/api/orders?q='+encodeURIComponent(q.value.trim())+'&device='+encodeURIComponent(dev),{cache:'no-store'}),d=await r.json();orders=d.orders||[];document.getElementById('status').textContent=(d.log_path||'로그 파일 대기')+' · '+new Date().toLocaleTimeString();renderList()}catch(e){document.getElementById('status').textContent='연결 오류'}}
+async function imageAction(code,name){let r=await fetch('/api/image-retry/'+code+'?name='+encodeURIComponent(name),{method:'POST'});let d=await r.json();if(d.status==='ok'||d.status==='exists'){detailCache.delete(detailJob);showDetail(detailJob,true);return}if(d.status==='needs_selection')openCandidates(code,name)}
+async function openCandidates(code,name){document.getElementById('modal').style.display='block';document.getElementById('cands').innerHTML='후보 검색 중...';let r=await fetch('/api/image-candidates/'+code+'?name='+encodeURIComponent(name)),d=await r.json();let a=d.candidates||[];document.getElementById('cands').innerHTML=a.length?a.map(x=>`<div class="cand"><img src="${esc(x.image_url)}"><div><b>${esc(x.item_name)}</b><br><small>${esc(x.entp_name)} · ITEM_SEQ ${esc(x.item_seq)}${x.edi_code?' · EDI '+esc(x.edi_code):''}<br>유사도 ${Math.round(x.score*100)}%</small></div><button class="btn" onclick="selectCand('${code}','${esc(x.item_seq)}','${esc(name)}')">이 이미지 선택</button></div>`).join(''):'보험수가로 매칭했는데 일치하는 이미지가 없습니다. 약품명 후보도 찾지 못했습니다.'}
+async function selectCand(code,seq,name){await fetch('/api/image-select/'+code+'?item_seq='+encodeURIComponent(seq)+'&name='+encodeURIComponent(name),{method:'POST'});closeModal();detailCache.delete(detailJob);showDetail(detailJob,true)}
+function closeModal(){document.getElementById('modal').style.display='none'}
+let locView={scale:1,fitScale:1,panX:0,panY:0,rotation:0,dragging:false,startX:0,startY:0,startPanX:0,startPanY:0};
+function applyLocationTransform(){
+  let stage=document.getElementById('locstage');if(!stage)return;
+  stage.style.setProperty('--loc-inv',String(1/Math.max(locView.scale,0.001)));
+  stage.style.setProperty('--loc-rot',String(locView.rotation||0));
+  stage.style.setProperty('--loc-counter-rot',String(-(locView.rotation||0))+'deg');
+  stage.style.transform=`translate(-50%,-50%) translate(${locView.panX}px,${locView.panY}px) rotate(${locView.rotation||0}deg) scale(${locView.scale})`;
+}
+function fitLocationVisual(){
+  let vp=document.getElementById('locviewport'),img=document.getElementById('locphoto'),stage=document.getElementById('locstage');if(!vp||!img||!stage||!img.naturalWidth)return;
+  stage.style.width=img.naturalWidth+'px';stage.style.height=img.naturalHeight+'px';
+  let pad=20,sw=Math.max(1,vp.clientWidth-pad),sh=Math.max(1,vp.clientHeight-pad);
+  let quarter=((locView.rotation||0)%180+180)%180===90;
+  let rw=quarter?img.naturalHeight:img.naturalWidth,rh=quarter?img.naturalWidth:img.naturalHeight;
+  locView.fitScale=Math.min(sw/rw,sh/rh);locView.scale=locView.fitScale;locView.panX=0;locView.panY=0;applyLocationTransform();
+}
+function zoomLocation(mult){
+  if(!document.getElementById('locstage'))return;
+  let min=Math.max(locView.fitScale*.75,.03),max=Math.max(locView.fitScale*5,2.5);locView.scale=Math.max(min,Math.min(max,locView.scale*mult));applyLocationTransform();
+}
+function rotateLocation(deg){
+  if(!document.getElementById('locstage'))return;
+  locView.rotation=((locView.rotation||0)+deg)%360;if(locView.rotation<0)locView.rotation+=360;
+  fitLocationVisual();
+}
+function bindLocationViewer(){
+  let vp=document.getElementById('locviewport'),img=document.getElementById('locphoto');if(!vp||!img)return;
+  img.addEventListener('load',fitLocationVisual,{once:true});if(img.complete&&img.naturalWidth)setTimeout(fitLocationVisual,0);
+  vp.addEventListener('wheel',e=>{e.preventDefault();zoomLocation(e.deltaY<0?1.18:1/1.18)},{passive:false});
+  vp.addEventListener('dblclick',()=>{if(locView.scale>locView.fitScale*1.35)fitLocationVisual();else zoomLocation(2)});
+  vp.addEventListener('pointerdown',e=>{locView.dragging=true;locView.startX=e.clientX;locView.startY=e.clientY;locView.startPanX=locView.panX;locView.startPanY=locView.panY;vp.classList.add('dragging');try{vp.setPointerCapture(e.pointerId)}catch(_){}});
+  vp.addEventListener('pointermove',e=>{if(!locView.dragging)return;locView.panX=locView.startPanX+(e.clientX-locView.startX);locView.panY=locView.startPanY+(e.clientY-locView.startY);applyLocationTransform()});
+  function endDrag(e){locView.dragging=false;vp.classList.remove('dragging');try{vp.releasePointerCapture(e.pointerId)}catch(_){}}
+  vp.addEventListener('pointerup',endDrag);vp.addEventListener('pointercancel',endDrag);
+}
+async function openLocationVisual(location){
+  let modal=document.getElementById('locmodal'),body=document.getElementById('locbody');modal.style.display='flex';document.getElementById('loctitle').textContent='약 위치 · '+location;body.className='locmsg';body.textContent='위치 그림을 불러오는 중...';
+  try{
+    let r=await fetch('/api/location-visual?location='+encodeURIComponent(location),{cache:'no-store'});let d=await r.json();
+    if(!r.ok||d.status!=='ok'){body.className='locmsg';body.textContent='이 위치에 등록된 약장 사진이 없습니다.';return}
+    let x1=Math.min(Number(d.x1),Number(d.x2))*100,y1=Math.min(Number(d.y1),Number(d.y2))*100,x2=Math.max(Number(d.x1),Number(d.x2))*100,y2=Math.max(Number(d.y1),Number(d.y2))*100;
+    body.className='';body.style.flex='1';body.style.minHeight='0';body.style.display='flex';body.style.flexDirection='column';body.innerHTML=`<div class="loctools"><span style="font-size:13px;color:#667085;margin-right:auto">${esc(d.title||'약장 사진')}</span><button class="locsmall" onclick="rotateLocation(-90)">↶ 왼쪽 90°</button><button class="locsmall" onclick="rotateLocation(90)">↷ 오른쪽 90°</button><button class="locsmall" onclick="zoomLocation(1.25)">＋ 확대</button><button class="locsmall" onclick="zoomLocation(.8)">－ 축소</button><button class="locsmall" onclick="fitLocationVisual()">화면 맞춤</button></div><div class="locviewport" id="locviewport"><div class="locstage" id="locstage"><img id="locphoto" src="${esc(d.image_url)}?t=${Date.now()}" alt="약장 위치" draggable="false"><div class="locmark" style="left:${x1}%;top:${y1}%;width:${x2-x1}%;height:${y2-y1}%"></div><div class="loclabel" style="left:${x1}%;top:${y1}%">${esc(location)}</div></div></div><div class="lochelp">사진 방향이 옆으로 보이면 왼쪽/오른쪽 90° 회전을 누르세요. 회전 후에도 위치 표시가 사진과 함께 움직이며, 확대 후 마우스/손가락으로 끌어서 이동할 수 있습니다.</div>`;
+    locView={scale:1,fitScale:1,panX:0,panY:0,rotation:0,dragging:false,startX:0,startY:0,startPanX:0,startPanY:0};bindLocationViewer();
+  }catch(e){body.className='locmsg';body.style.display='block';body.textContent='위치 그림을 불러오지 못했습니다.'}
+}
+function closeLocationVisual(){let modal=document.getElementById('locmodal'),body=document.getElementById('locbody');modal.style.display='none';body.removeAttribute('style');body.className='locmsg';body.innerHTML=''}
+window.addEventListener('resize',()=>{if(document.getElementById('locmodal').style.display!=='none'&&document.getElementById('locphoto'))fitLocationVisual()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeModal();closeLocationVisual()}});
+q.addEventListener('input',()=>{clearTimeout(window._t);window._t=setTimeout(loadList,250)});loadList();let _locParam=new URLSearchParams(location.search).get('location');if(_locParam)setTimeout(()=>openLocationVisual(_locParam),250);setInterval(()=>{if(!detailJob&&!q.value.trim())loadList()},5000)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body></html>

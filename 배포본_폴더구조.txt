@@ -1,0 +1,24 @@
+﻿v5.1 권장 배포 구조
+==================
+
+처음 전달할 때
+  조제검수_보조.exe
+
+첫 실행 후 자동 생성
+  userdata/
+    config.json
+    data/
+      orders.db
+      drug_master.db
+      drug_locations.db
+    images/
+    cabinet_images/
+    reference/HIRA/
+    backups/
+    logs/
+    updates/
+
+중요
+- GitHub 업데이트는 조제검수_보조.exe만 교체합니다.
+- userdata는 버전이 바뀌어도 그대로 유지합니다.
+- 다른 관리자 PC와 태블릿에는 이 폴더를 복사하지 말고 브라우저로 ATC PC에 접속합니다.

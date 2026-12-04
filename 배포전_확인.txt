@@ -1,0 +1,29 @@
+﻿조제검수 보조 v5.1.12 배포 전 확인
+
+[GitHub/타 사용자에게 절대 배포하지 않기]
+- userdata 폴더 전체
+- 개인 service_key / 관리자 PIN 정보
+- data/*.db, 환자/조제정보
+- images / cabinet_images / backups / logs
+- __pycache__ / *.pyc
+
+[ONEFILE 기본 배포]
+- build_exe.bat 실행
+- dist\조제검수_보조.exe 생성
+- GitHub Release에는 원칙적으로 다음만 업로드
+  · 조제검수_보조.exe
+  · 조제검수_보조.exe.sha256.txt (권장)
+
+[첫 실행]
+- EXE 옆 userdata 폴더 자동 생성
+- 내장된 초기 HIRA 자료와 약품DB 입력템플릿을 userdata에 자동 제공
+- 기존 v5.0.x 폴더에서 업그레이드한 경우 data/images/cabinet_images/reference/config를 userdata로 자동 복사
+- 상태·설정에서 PAM-Pro 연결 확인
+- 공공데이터 서비스키 입력 및 전체 연결 진단
+- ATC PC에서 http://127.0.0.1:5000/admin 접속 후 최초 관리자 PIN 설정
+- 다른 PC는 http://ATC-PC-IP:5000/admin 으로 접속
+- 태블릿은 http://ATC-PC-IP:5000/ 으로 접속
+
+[업데이트]
+- 웹 관리자에서 GitHub 저장소를 owner/repository로 설정
+- 업데이트는 EXE만 교체하며 userdata는 유지

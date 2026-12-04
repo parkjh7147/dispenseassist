@@ -1,0 +1,13 @@
+{
+  "name": "조제검수 보조",
+  "short_name": "조제검수",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {"src":"/assets/dispensing.png","sizes":"256x256","type":"image/png","purpose":"any maskable"},
+    {"src":"/assets/dispensing.png","sizes":"256x256","type":"image/png","purpose":"any maskable"}
+  ]
+}

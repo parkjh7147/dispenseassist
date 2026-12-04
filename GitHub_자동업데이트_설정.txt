@@ -1,0 +1,34 @@
+﻿조제검수 보조 GitHub 자동업데이트 설정 (v5.1.12)
+
+배포용 저장소는 프로그램에 고정되어 있습니다.
+- GitHub: parkjh7147/dispenseassist
+- 일반 사용자는 저장소 주소를 입력할 필요가 없습니다.
+
+[처음 GitHub에 올릴 때]
+1. GitHub에서 parkjh7147/dispenseassist 저장소를 엽니다.
+2. 오른쪽 Releases -> Create a new release(Draft a new release)를 누릅니다.
+3. Tag는 프로그램 버전과 맞춥니다. 예: v5.1.12
+4. Release title 예: 조제검수 보조 v5.1.12
+5. 개발 PC에서 ONEFILE 빌드 후 아래 두 파일을 첨부합니다.
+   - 조제검수_보조.exe
+   - 조제검수_보조.exe.sha256.txt
+6. Publish release를 누릅니다.
+
+[SHA-256 파일 만들기]
+certutil -hashfile "dist\조제검수_보조.exe" SHA256 > "dist\조제검수_보조.exe.sha256.txt"
+
+[다음 버전 배포]
+1. atc/version.py의 VERSION을 새 버전으로 올립니다.
+2. 새 EXE를 빌드합니다.
+3. SHA-256 파일을 생성합니다.
+4. GitHub에 새 Release를 만듭니다. 예: v5.1.12
+5. 새 EXE + sha256.txt를 올리고 Publish합니다.
+6. 각 약국은 관리자 웹 -> 상태·업데이트 -> 업데이트 확인으로 설치합니다.
+
+[절대 GitHub에 올리지 말 것]
+- userdata 폴더
+- *.db / 환자 조제 데이터
+- 실제 서비스키가 들어간 config.json
+- 약 이미지 / 약장 사진 / 로그 / 백업
+
+주의: GitHub Releases의 "Latest"로 공개된 최신 Release만 자동업데이트가 확인합니다.
