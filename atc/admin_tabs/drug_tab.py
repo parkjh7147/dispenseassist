@@ -134,10 +134,27 @@ class DrugTabMixin:
         for c,t,w,a in defs:
             self.drug_tree.heading(c, text=t, command=lambda x=c:self.sort_drug_tree(x)); self.drug_tree.column(c, width=w, anchor=a)
         self._update_drug_headings()
-        sy2 = ttk.Scrollbar(box, orient='vertical', command=self.drug_tree.yview)
-        sx2 = ttk.Scrollbar(right, orient='horizontal', command=self.drug_tree.xview)
+        # 약 목록 스크롤바는 목록 프레임 안에 grid로 고정한다.
+        # pack 배치에서는 창 크기/Windows 테마에 따라 우측·하단 스크롤바가
+        # 거의 보이지 않거나 목록에 밀리는 경우가 있어 항상 노출되도록 한다.
+        sy2 = tk.Scrollbar(box, orient='vertical', command=self.drug_tree.yview, width=17)
+        sx2 = tk.Scrollbar(box, orient='horizontal', command=self.drug_tree.xview, width=17)
         self.drug_tree.configure(yscrollcommand=sy2.set, xscrollcommand=sx2.set)
-        self.drug_tree.pack(side='left', fill='both', expand=True); sy2.pack(side='right', fill='y'); sx2.pack(fill='x')
+        box.columnconfigure(0, weight=1)
+        box.rowconfigure(0, weight=1)
+        self.drug_tree.grid(row=0, column=0, sticky='nsew')
+        sy2.grid(row=0, column=1, sticky='ns')
+        sx2.grid(row=1, column=0, sticky='ew')
+        tk.Frame(box, width=17, height=17, bg=self.CARD).grid(row=1, column=1, sticky='nsew')
+
+        # 마우스 휠도 약 목록 위에서는 목록 자체를 스크롤한다.
+        def _drug_tree_wheel(event):
+            try:
+                self.drug_tree.yview_scroll(int(-1 * (event.delta / 120)), 'units')
+                return 'break'
+            except Exception:
+                return None
+        self.drug_tree.bind('<MouseWheel>', _drug_tree_wheel)
         self.drug_tree.tag_configure('incomplete', foreground='#b45309')
         self.drug_tree.tag_configure('inactive', foreground='#98a2b3')
         self.drug_tree.tag_configure('image_need', foreground='#b45309')
