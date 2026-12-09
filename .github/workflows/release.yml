@@ -1,0 +1,62 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $v = python -c "from atc.version import VERSION; print(VERSION)"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=v$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build EXE
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name "조제검수_보조" --icon "assets\dispensing.ico" --paths "." --collect-submodules atc --collect-all certifi --hidden-import pystray._win32 --hidden-import PIL.ImageTk --add-data "web;web" --add-data "assets;assets" --add-data "reference;reference" --add-data "약품DB_입력템플릿.xlsx;." --add-data "약위치_입력템플릿.xlsx;." app.py
+
+      - name: Create SHA-256 file
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 "dist\조제검수_보조.exe").Hash.ToLower()
+          "$hash  조제검수_보조.exe" | Out-File -Encoding ascii "dist\조제검수_보조.exe.sha256.txt"
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $title = "조제검수 보조 $tag"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag "dist\조제검수_보조.exe" "dist\조제검수_보조.exe.sha256.txt" --clobber
+            gh release edit $tag --title $title --latest
+          } else {
+            gh release create $tag "dist\조제검수_보조.exe" "dist\조제검수_보조.exe.sha256.txt" --target "${{ github.sha }}" --title $title --notes "DispenseAssist $tag 자동 빌드 릴리스" --latest
+          }
