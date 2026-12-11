@@ -10,6 +10,7 @@ from .database import Database
 from .images import ImageManager
 from .logging_setup import setup_logging
 from .pampro import PamProLocator, LogTailer
+from .prescription_watcher import OCSBackupWatcher
 from .server import WebServer
 from .updater import UpdateManager
 
@@ -30,6 +31,9 @@ class ATCApplication:
         self.backups = BackupManager(self.base_dir, self.db, self.cfg)
         self.updater = UpdateManager(self.cfg, self.backups)
         self.prescription_alert = PrescriptionAlert(self.cfg)
+        self.prescription_watcher = OCSBackupWatcher(
+            self.cfg, self.notify_new_prescription, pam_locator=self.locator
+        )
         self.server = WebServer(
             self.resource_dir, self.base_dir, self.cfg, self.db, self.locator,
             self.images, self.cabinet_photos, app=self,
@@ -56,6 +60,7 @@ class ATCApplication:
     def start_services(self):
         self.images.start()
         self.tailer.start()
+        self.prescription_watcher.start()
         self.server_thread.start()
 
     def run(self):
@@ -74,13 +79,14 @@ class ATCApplication:
         self.gui.run()
 
     def notify_new_prescription(self, prescription=None):
-        """Confirmed prescription-registration detector hook.
-
-        Do not call this from PAM-Pro FillLog/ATDPS transfer events.  A future
-        watcher for the actual prescription-registration source should call this
-        method after it confirms a newly registered prescription.
-        """
+        """OCSDataBackup에서 확인된 새 접수에 대해 ATC PC 알람을 재생한다."""
         try:
+            if prescription:
+                self.log.info(
+                    '새 처방 접수 감지 · %s · %s',
+                    prescription.get('prescription_id') or '',
+                    prescription.get('path') or '',
+                )
             return self.prescription_alert.play_new_prescription()
         except Exception:
             self.log.exception('새 처방 등록 알람 실패')
@@ -89,6 +95,10 @@ class ATCApplication:
     def stop(self):
         try:
             self.tailer.stop_event.set()
+        except Exception:
+            pass
+        try:
+            self.prescription_watcher.stop_event.set()
         except Exception:
             pass
         try:

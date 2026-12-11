@@ -49,9 +49,13 @@ DEFAULTS = {
     'poll_interval_seconds': 0.5,
     'open_admin_on_start': True,
     'enable_tray': True,
-    # 새 처방 등록 알람. 실제 등록 이벤트 감지는 별도 소스에 연결한다.
+    # 새 처방 등록 알람 + PAM-Pro OCSDataBackup 감시.
     'prescription_alert_enabled': True,
     'prescription_alert_sound': '',
+    # 빈 값이면 PAM-Pro 경로 또는 C:\\PAM-Pro\\OCSDataBackup을 자동 사용한다.
+    'prescription_ocs_backup_path': '',
+    'prescription_watch_interval_seconds': 0.5,
+    'prescription_file_stable_checks': 2,
     'hira_directory': 'reference/HIRA',
     'hira_filename': '',
     'auto_daily_backup': True,

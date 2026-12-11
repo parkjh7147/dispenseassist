@@ -71,7 +71,7 @@ class ConfigTabMixin:
         ttk.Button(dr2, text='백업 폴더 열기', style='Soft.TButton', command=self.open_backup_folder).pack(side='left', padx=7)
         ttk.Button(dr2, text='오류 로그 열기', style='Soft.TButton', command=self.open_error_log).pack(side='left')
 
-        alert = self._card(tab, '새 처방 등록 알람', 'ATC 컴퓨터에서 재생할 로컬 알람입니다. 현재 버전에서는 실제 처방전 등록 감지 소스가 확인되지 않아 FillLog와 연결하지 않습니다.')
+        alert = self._card(tab, '새 처방 등록 알람', 'PAM-Pro OCSDataBackup의 오늘 날짜 폴더에서 새 CopyData-*.txt 파일이 복사 완료되면 ATC 컴퓨터에서 알람을 재생합니다.')
         ar = ttk.Frame(alert, style='Card.TFrame'); ar.pack(fill='x')
         ttk.Checkbutton(ar, text='새 처방 등록 알람 사용', variable=self.alert_enabled_var, command=self.save_alert_settings).pack(side='left')
         ttk.Button(ar, text='WAV 음원 선택', style='Soft.TButton', command=self.choose_alert_sound).pack(side='left', padx=8)
@@ -219,7 +219,7 @@ class ConfigTabMixin:
         self.app.cfg['prescription_alert_sound'] = self.alert_sound_var.get().strip()
         save_config(self.app.cfg)
         state = '사용' if self.alert_enabled_var.get() else '사용 안 함'
-        self.alert_status_var.set(f'알람 설정 저장됨 · {state} · 실제 처방 등록 감지 연동 대기')
+        self.alert_status_var.set(f'알람 설정 저장됨 · {state} · OCSDataBackup 감시 계속 실행 중')
 
     def choose_alert_sound(self):
         initial = self.alert_sound_var.get().strip()
@@ -245,7 +245,7 @@ class ConfigTabMixin:
         self.save_alert_settings()
         ok = self.app.prescription_alert.test()
         if ok:
-            self.alert_status_var.set('알람 테스트를 실행했습니다. 실제 처방 등록 감지 연동은 아직 대기 상태입니다.')
+            self.alert_status_var.set('알람 테스트를 실행했습니다. 실제 접수는 OCSDataBackup 새 파일로 감지합니다.')
         else:
             messagebox.showerror('알람 테스트 실패', '알람 음원을 재생하지 못했습니다. WAV 파일 경로를 확인해 주세요.')
 
