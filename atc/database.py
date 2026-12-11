@@ -340,7 +340,7 @@ class Database:
         for g in order.get('groups', []):
             for m in g.get('meds', []):
                 code, name = m.get('code',''), m.get('name','')
-                self.remember_drug(code, name, '')
+                self.remember_drug(code, name, '', promote_to_master=False)
                 self.remember_dose(code, name, m.get('qty',''), '', seen_at)
                 self.observe_cassette(code, name, m.get('cassette',''), seen_at)
 
@@ -402,8 +402,10 @@ class Database:
             return None
 
     # ---------- 로그에서 관찰한 약 ----------
-    def remember_drug(self, code, name, source_log='', con=None):
+    def remember_drug(self, code, name, source_log='', con=None, promote_to_master=True):
         # con 인자는 v5.0.16 호환용이며 분리 DB 구조에서는 사용하지 않는다.
+        # 실시간 처방 수집은 known_drugs에만 관찰 기록을 남기고, 약품 마스터 승격은
+        # 명시적인 가져오기/사용자 선택 작업에서만 수행할 수 있다.
         raw_code = _code_key(code)
         if not raw_code:
             return
@@ -416,18 +418,20 @@ class Database:
                 last_seen=excluded.last_seen,
                 source_log=CASE WHEN excluded.source_log<>'' THEN excluded.source_log ELSE known_drugs.source_log END''',
                 (code, name, now, now, source_log))
-            old = dbcon.execute('SELECT product_name,field_sources_json,active FROM drug_master WHERE code=?', (code,)).fetchone()
-            if not old:
-                dbcon.execute('''INSERT INTO drug_master(code,external_code,product_name,match_status,source,field_sources_json,updated_at,active)
-                    VALUES(?,?,?,?,?,?,?,1)''', (code, raw_code, name or '', '정보 누락', 'LOG', json.dumps({'product_name':'LOG'}, ensure_ascii=False), now))
-            elif not (old['product_name'] or '').strip() and name:
-                try: sources = json.loads(old['field_sources_json'] or '{}')
-                except Exception: sources = {}
-                sources['product_name'] = 'LOG'
-                dbcon.execute('UPDATE drug_master SET product_name=?,field_sources_json=?,updated_at=? WHERE code=?',
-                              (name, json.dumps(sources, ensure_ascii=False), now, code))
-            self._register_code_alias(raw_code, code, '로그/입력 식별코드', con=dbcon)
-        self.recalculate_drug_status(code)
+            if promote_to_master:
+                old = dbcon.execute('SELECT product_name,field_sources_json,active FROM drug_master WHERE code=?', (code,)).fetchone()
+                if not old:
+                    dbcon.execute('''INSERT INTO drug_master(code,external_code,product_name,match_status,source,field_sources_json,updated_at,active)
+                        VALUES(?,?,?,?,?,?,?,1)''', (code, raw_code, name or '', '정보 누락', 'LOG', json.dumps({'product_name':'LOG'}, ensure_ascii=False), now))
+                elif not (old['product_name'] or '').strip() and name:
+                    try: sources = json.loads(old['field_sources_json'] or '{}')
+                    except Exception: sources = {}
+                    sources['product_name'] = 'LOG'
+                    dbcon.execute('UPDATE drug_master SET product_name=?,field_sources_json=?,updated_at=? WHERE code=?',
+                                  (name, json.dumps(sources, ensure_ascii=False), now, code))
+                self._register_code_alias(raw_code, code, '로그/입력 식별코드', con=dbcon)
+        if promote_to_master:
+            self.recalculate_drug_status(code)
 
     def remember_dose(self, code, name, dose, source_log='', seen_at='', con=None):
         raw_code = _code_key(code); components = _dose_components(dose)

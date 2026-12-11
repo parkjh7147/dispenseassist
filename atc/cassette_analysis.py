@@ -304,7 +304,9 @@ class CassetteAnalyzer:
         for row_i, (code, s) in enumerate(stat_items, 1):
             if progress and (row_i == 1 or row_i == len(stat_items) or row_i % 50 == 0):
                 progress(80 + min(17, int(17 * row_i / total_stats)), '추천 점수 계산', f'{row_i}/{len(stat_items)} 약품')
-            rmaster = master.get(code) or {}
+            master_row = master.get(code)
+            rmaster = master_row or {}
+            in_drug_db = bool(master_row)
             name = rmaster.get('product_name') or s['name'] or code
             rx_idxs = contain_orders.get(code, [])
             eff1_sum = eff2_sum = 0.0
@@ -386,6 +388,8 @@ class CassetteAnalyzer:
                 'code': code,
                 'display_code': self.db.display_drug_code(code) or code,
                 'name': name,
+                'in_drug_db': in_drug_db,
+                'drug_db_candidate': not in_drug_db,
                 'company': rmaster.get('company',''),
                 'ingredient': rmaster.get('ingredient_name',''),
                 'main_ingredient_code': ing,
@@ -419,6 +423,11 @@ class CassetteAnalyzer:
 
         rows.sort(key=lambda x: (x['new_candidate'], x['score'], x['rx_count']), reverse=True)
         new_rows = [r for r in rows if r['new_candidate']]
+        unregistered_rows = sorted(
+            [r for r in rows if not r.get('in_drug_db')],
+            key=lambda r: (r.get('rx_count', 0), r.get('days_seen', 0), r.get('name', '')),
+            reverse=True,
+        )
         # 추천 순위는 UI에서 다른 헤더로 정렬하더라도 유지되는 고정 순위다.
         # 수동 STS 작업횟수를 최우선으로 한 score 내림차순 기준.
         for rank, r in enumerate(new_rows, 1):
@@ -433,6 +442,7 @@ class CassetteAnalyzer:
             'hourly_orders': [{'hour': h, 'orders': hourly_orders.get(h,0)} for h in range(24)],
             'rows': rows,
             'new_candidates': new_rows,
+            'unregistered_drugs': unregistered_rows,
             'duplicate_candidates': dup_rows,
             'stock_rows': sorted(rows, key=lambda r: (r.get('whole_daily_p90', 0), r.get('split_recommended_total', 0), r.get('rx_count', 0)), reverse=True),
             'excluded_syrup_count': sum(1 for r in rows if r.get('excluded_reason') == '시럽제'),
@@ -441,11 +451,16 @@ class CassetteAnalyzer:
         }
         # 시뮬레이션에 재사용할 내부자료는 외부 응답에 노출하지 않고 캐시에 별도 보관
         if progress:
-            progress(100, '분석 완료', f'신규 후보 {len(new_rows):,}종')
+            progress(100, '분석 완료', f'신규 카세트 후보 {len(new_rows):,}종 · 약 DB 미등록 {len(unregistered_rows):,}종')
         self._analysis_cache[key] = result
         self._analysis_cache[(key, '_orders')] = orders
         self._analysis_cache[(key, '_inv')] = {'1': inv1, '2': inv2}
         return result
+
+    def invalidate_cache(self):
+        self._analysis_cache.clear()
+        self._inventory_cache = None
+        self._inventory_sig = None
 
     def simulate(self, start_date, end_date, assignments=None):
         data = self.analyze(start_date, end_date)

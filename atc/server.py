@@ -571,6 +571,50 @@ class WebServer:
                         if not start or not end: return self.sendj({'status':'error','error':'분석 시작일과 종료일을 입력해 주세요.'},400)
                         job=outer._start_cassette_job(start,end,force=bool(data.get('force',True)))
                         return self.sendj({'status':'ok','job':job})
+                    if p == '/api/admin/cassette/drugs/add':
+                        start=str(data.get('start') or '').strip(); end=str(data.get('end') or '').strip()
+                        codes=data.get('codes') or []
+                        if not start or not end:
+                            return self.sendj({'status':'error','error':'분석 시작일과 종료일을 입력해 주세요.'},400)
+                        if not isinstance(codes, list) or not codes:
+                            return self.sendj({'status':'error','error':'약 DB에 추가할 약을 선택해 주세요.'},400)
+                        analysis=outer.cassette_analyzer.analyze(start,end,force=False)
+                        candidates={}
+                        for r in analysis.get('unregistered_drugs') or []:
+                            for key in (r.get('display_code'), r.get('code')):
+                                if key: candidates[str(key)] = r
+                        added=[]; existing=[]; missing=[]; errors=[]
+                        for raw in codes[:1000]:
+                            raw=str(raw or '').strip()
+                            cand=candidates.get(raw)
+                            if not cand:
+                                missing.append(raw); continue
+                            code=str(cand.get('display_code') or cand.get('code') or raw).strip()
+                            try:
+                                old=outer.db.drug_master_get(code)
+                                if old:
+                                    existing.append(code); continue
+                                name=str(cand.get('name') or '').strip()
+                                row=outer.db.drug_master_upsert(
+                                    code, {'product_name':name, 'active':1},
+                                    source='MANUAL', overwrite=False
+                                )
+                                internal=row.get('code') or code
+                                outer.db.set_location(
+                                    internal, '1', row.get('product_name') or name,
+                                    '신약대기', '카세트 분석에서 선택 등록', 'MANUAL', merge=False
+                                )
+                                added.append({
+                                    'code': outer.db.display_drug_code(internal) or code,
+                                    'name': row.get('product_name') or name,
+                                })
+                            except Exception as e:
+                                errors.append({'code':code,'error':str(e)})
+                        outer.cassette_analyzer.invalidate_cache()
+                        return self.sendj({
+                            'status':'ok','added':added,'existing':existing,
+                            'missing':missing,'errors':errors,
+                        })
                     if p == '/api/admin/cassette/simulate':
                         start=str(data.get('start') or '').strip(); end=str(data.get('end') or '').strip()
                         if not start or not end: return self.sendj({'status':'error','error':'분석 시작일과 종료일을 입력해 주세요.'},400)
