@@ -58,7 +58,7 @@ class AdminGUI(ConfigTabMixin, DrugTabMixin, LocationTabMixin):
         self.key_var = tk.StringVar(value=str(self.app.cfg.get('service_key','')))
         self.alert_enabled_var = tk.BooleanVar(value=bool(self.app.cfg.get('prescription_alert_enabled', True)))
         self.alert_sound_var = tk.StringVar(value=str(self.app.cfg.get('prescription_alert_sound','') or ''))
-        self.alert_status_var = tk.StringVar(value='처방 등록 감지 연동 대기 · 알람 설정/테스트 사용 가능')
+        self.alert_status_var = tk.StringVar(value='OCSDataBackup 감시 준비 중')
         self.show_key_var = tk.BooleanVar(value=False)
         self.location_search_var = tk.StringVar(value='')
         self.location_filter_var = tk.StringVar(value='전체')

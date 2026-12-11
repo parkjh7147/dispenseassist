@@ -117,6 +117,10 @@ class ConfigTabMixin:
             self.db_paths_var.set(
                 f"약 DB: {self.app.db.drug_path}\n약 위치 DB: {self.app.db.location_path}\n조제내역 DB: {self.app.db.orders_path}"
             )
+            try:
+                self.alert_status_var.set(self.app.prescription_watcher.status_text())
+            except Exception:
+                pass
         finally:
             try:
                 old = getattr(self, '_refresh_after', None)

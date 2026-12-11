@@ -28,7 +28,7 @@
   "github_asset_name": "조제검수_보조.exe",
   "auto_check_updates": true,
   "update_check_hours": 24,
-  "version": "5.1.13.2",
+  "version": "5.1.13.3",
   "cassette_capacity_device1": 200,
   "cassette_capacity_device2": 200,
   "cassette_recommend_count": 0,
